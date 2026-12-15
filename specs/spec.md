@@ -17,7 +17,7 @@ Organizar campeonatos de futebol de videogame em celular e computador. Permitir 
 - Nenhuma credencial secreta ou chave privada deve entrar no frontend ou no repositório.
 - Toda chave acessível ao navegador será tratada como chave pública e protegida por políticas adequadas.
 - Dados temporários de demonstração serão usados apenas em desenvolvimento ou teste e ficarão separados do catálogo definitivo.
-- O catálogo definitivo, escudos, contas Google globais e regras dos editores serão fornecidos posteriormente.
+- A lista inicial de 30 times e escudos foi fornecida pelo responsável; novos itens poderão ser adicionados. Contas Google globais e regras dos editores ainda dependem de fornecimento oficial.
 
 ## 3. Contas e autenticação
 
@@ -81,9 +81,8 @@ Testar usuário anônimo, responsável, editor autorizado, editor não autorizad
 
 - Identidades das três contas Google.
 - Regras completas dos editores, inclusive excluir, remover editores e criar.
-- Confirmação explícita versus autenticação apenas no e-mail indicado.
-- Tratamento de aliases, duplicidade e diferenças entre caixas de e-mail.
-- Remover editor revoga o acesso imediatamente ou em outra oportunidade.
+- Alias não é removido ou convertido automaticamente; a comparação usa o e-mail normalizado apenas em minúsculas e sem espaços.
+- Remover editor revoga o acesso imediatamente.
 
 ## 4. Campeonatos e ciclo de vida
 
@@ -99,6 +98,7 @@ Permitir criar, revisar, editar, encerrar, reabrir e remover campeonatos.
 - O responsável pode encerrar manualmente.
 - Campeonato encerrado fica somente para visualização.
 - Responsável, editor autorizado e conta global podem reabrir para corrigir dados.
+- Responsável e conta global podem remover campeonato ativo ou encerrado; editor autorizado só pode remover campeonato encerrado.
 - Remoção apaga dados e times personalizados associados.
 - Times do catálogo padrão permanecem.
 
@@ -114,9 +114,10 @@ Permitir criar, revisar, editar, encerrar, reabrir e remover campeonatos.
 
 ### Fluxos administrativos
 
-- Encerrar: confirmar, marcar encerrado e gerar PDF.
+- Encerrar: confirmar, marcar encerrado e abrir a impressão do resumo, que também pode ser salva como PDF.
 - Reabrir: confirmar e voltar a permitir correções conforme o papel.
 - Remover: confirmar, apagar dados dependentes e times personalizados.
+- O resumo pode ser impresso ou salvo como PDF sob demanda, sem armazenamento no Supabase e sem identidade visual definitiva.
 
 ### Segurança
 
@@ -141,13 +142,11 @@ Testar criação completa, edição, encerramento, reabertura, remoção, autori
 
 ### Pendências
 
-- Responsável pode excluir campeonato em andamento?
-- Editor pode excluir campeonato ativo ou encerrado?
 - Reabrir garante edição completa ou apenas correção?
 - Correções mantêm histórico ou apenas estado atual?
-- A confirmação de encerramento deve informar que o PDF será gerado?
 - Estados além de em andamento e encerrado?
 - Como corrigir placar já salvo e reconciliar chave/classificação?
+- A interface para registrar e corrigir resultados será definida em fase posterior; nesta fase reabrir altera o estado e não cria esse formulário.
 
 ## 5. Formatos de competição
 
@@ -224,6 +223,7 @@ Cobrir mínimos, totais altos, potências de dois, chaves incompletas, empates m
 ### Requisitos
 
 - Existe catálogo padrão reutilizável.
+- O catálogo reúne os times e escudos fornecidos pelo responsável (37 até dezembro de 2026), sem agrupá-los por país ou divisão.
 - Times padrão não são removidos com campeonatos.
 - Times personalizados pertencem ao campeonato e são removidos junto dele.
 - Na seleção é possível pesquisar, ver escolhidos e cadastrar personalizado.
@@ -243,10 +243,10 @@ Cobrir mínimos, totais altos, potências de dois, chaves incompletas, empates m
 
 - Separar entidades de catálogo e times personalizados.
 - Manter referência estável aos times.
-- Preparar importação posterior do catálogo definitivo.
+- Carregar a lista por migrações idempotentes e permitir inclusões posteriores fornecidas pelo responsável.
 - Validar tipo, tamanho e conteúdo do upload.
 - Impedir nomes de arquivos que permitam sobrescrita ou acesso indevido.
-- Armazenar escudos no Supabase Storage ou alternativa gratuita aprovada.
+- Publicar escudos do catálogo padrão como assets estáticos no frontend e manter referências estáveis em `standard_teams`; escudos personalizados permanecem no Supabase Storage.
 - Contrato mínimo de catálogo: identificador estável, nome, referência opcional ao escudo e estado ativo ou inativo.
 - Contrato mínimo de escudo: referência ao time, nome original, conteúdo, formato e estado de processamento.
 
@@ -254,6 +254,7 @@ Cobrir mínimos, totais altos, potências de dois, chaves incompletas, empates m
 
 - Pesquisa filtra por nome compatível.
 - Time escolhido não fica indevidamente disponível como novo item.
+- Todos os times fornecidos aparecem juntos e os escudos padrão correspondentes são exibidos na seleção.
 - Time personalizado sem nome válido não é criado.
 - Escudo otimizado não excede 256 x 256 pixels e não distorce a imagem.
 - Remover campeonato elimina seus times personalizados.
@@ -265,7 +266,7 @@ Testar pesquisa, seleção, duplicidade, upload válido e inválido, transparên
 
 ### Pendências
 
-- Lista inicial de times e escudos.
+- Inclusões futuras de times e escudos no catálogo compartilhado.
 - Formatos admitidos de imagem.
 - Tamanho máximo do arquivo original.
 - Cadastro só na seleção ou em outros momentos.
@@ -409,12 +410,12 @@ Testar responsividade, largura pequena e desktop, dados vazios, próximos jogos,
 
 Testar campeonato ativo, encerrado, reaberto, sem resultados, com mata-mata e com escudos transparentes.
 
-### Pendências
+### Comportamento aprovado
 
-- Modelo visual aprovado.
-- Biblioteca ou mecanismo de geração.
-- Gerar automaticamente no encerramento ou somente sob solicitação.
-- Confirmar ao usuário que o PDF será gerado durante o encerramento.
+- A impressão usa modelo neutro, sem identidade visual definitiva.
+- O navegador abre a impressão ao encerrar; o usuário pode salvar em PDF ou imprimir.
+- Também é possível solicitar novamente a impressão a qualquer momento.
+- Nenhuma cópia do PDF é armazenada no Supabase.
 
 ## 10. Limite de campeonatos
 
@@ -425,20 +426,21 @@ Testar campeonato ativo, encerrado, reaberto, sem resultados, com mata-mata e co
 - Se todos forem ativos, bloqueia a criação.
 - Remoção automática apaga dados próprios e times personalizados.
 - Times padrão permanecem.
-- O alcance por conta ou sistema inteiro permanece pendente.
+- O limite é global, para o sistema inteiro.
+- O mais antigo elegível é o encerrado com menor `updated_at`; `created_at` e `id` desempatarão.
+- A remoção automática acontece na transação de criação e não pede confirmação adicional.
 
 ### Fluxo
 
 1. Usuário inicia criação.
-2. Sistema conta campeonatos elegíveis conforme o alcance aprovado.
+2. Sistema conta todos os campeonatos do sistema.
 3. Com menos de dez, permite continuar.
-4. Com dez e encerrado antigo elegível, remove o antigo e continua.
+4. Com dez e encerrado elegível, remove o mais antigo por `updated_at` e continua sem confirmação adicional.
 5. Com dez ativos, bloqueia.
 
 ### Arquitetura
 
-- Não escolher por conta ou por sistema inteiro até haver decisão humana.
-- Executar contagem e remoção de forma consistente após o alcance ser definido.
+- Executar contagem e remoção de forma consistente na transação de criação.
 - Evitar race condition entre duas criações concorrentes.
 
 ### Critérios de aceitação
@@ -453,11 +455,9 @@ Testar campeonato ativo, encerrado, reaberto, sem resultados, com mata-mata e co
 
 Testar 9, 10 ativos, mistura ativo/encerrado e múltiplos encerrados em datas diferentes.
 
-### Pendências
+### Decisões aprovadas
 
-- O limite vale por conta ou pelo sistema inteiro?
-- Qual data define campeonato encerrado mais antigo?
-- Remoção automática precisa de confirmação adicional?
+- Nenhuma decisão de alcance, ordenação ou confirmação permanece pendente.
 
 ## 11. Tema e página de regras
 
@@ -506,7 +506,7 @@ Testar primeira visita, alternância, persistência, recarregamento e acessibili
 - Interface estática responsiva em HTML, CSS e JavaScript sem framework.
 - Supabase Auth para Google.
 - PostgreSQL ou recurso equivalente do Supabase para dados.
-- Supabase Storage ou alternativa gratuita aprovada para escudos.
+- Escudos do catálogo padrão em `assets/team-shields/`; escudos personalizados no Supabase Storage.
 - PDF gerado no navegador por Print-to-PDF.
 - Um projeto Supabase será usado com configuração separada por ambiente no front-end.
 - Publicação no GitHub Pages pelo endereço deste repositório.
@@ -525,7 +525,7 @@ Testar primeira visita, alternância, persistência, recarregamento e acessibili
 - Integrações não exigem plano pago habilitado.
 - Dados públicos consultam sem login.
 - Operações protegidas negam usuário não autorizado.
-- Catálogo e escudos externos entram por importação configurável.
+- A migração 005 carrega de forma idempotente os 30 times fornecidos; os arquivos PNG estáticos são publicados com o frontend. Novos times continuam sujeitos a fornecimento pelo responsável.
 - Contas reais só entram após configuração oficial.
 - Dados temporários não são publicados como catálogo definitivo.
 
@@ -539,9 +539,11 @@ Testar build estático, publicação, políticas públicas e privadas, autentica
 - Roteamento do GitHub Pages.
 - Nome e identidade visual oficial.
 - Processamento de imagem.
-- Migrações e ambientes do banco.
+- Aplicar as migrações 001, 002 e 003 e configurar cada ambiente Supabase.
 - Limites vigentes confirmados antes da configuração.
 - Política de privacidade, retenção e exclusão de dados pessoais.
+- Escudos admitidos: PNG e JPEG, tamanho máximo original de 1 MB.
+- Identidades oficiais das contas globais e regras completas dos editores.
 
 ## 13. Testes e qualidade
 

@@ -5,16 +5,16 @@
 - **Objetivo:** implementar o Arena Fut Amigos como aplicação estática no GitHub Pages, com dados e serviços do Supabase.
 - **Especificações usadas:** [README.md](../README.md), [AGENTS.md](../AGENTS.md) e [specs/spec.md](spec.md).
 - **Prontidão:** parcialmente bloqueado.
-- **Limite:** não criar identidade visual, catálogo, escudos, credenciais, contas, cobranças ou regras não aprovadas.
+- **Limite:** não inventar identidade visual, catálogo, escudos, credenciais, contas, cobranças ou regras não aprovadas.
 
 ## Bloqueadores principais
 
 1. Definir stack e ferramentas de frontend, testes e build.
-2. Confirmar configurações gratuitas do Supabase, upload de imagens e geração de PDF.
+2. Confirmar configurações gratuitas do Supabase e upload de imagens.
 3. Receber identidades das contas globais e regras completas dos editores.
-4. Aprovar o alcance do limite de dez campeonatos.
-5. Aprovar correção de placares, reabertura e histórico.
-6. Receber catálogo inicial, escudos, formatos de imagem e identidade visual.
+4. Definir o limite de dez campeonatos (decisão aprovada: global).
+5. Definir correção de placares, reabertura e histórico.
+6. Receber itens adicionais do catálogo, formatos de imagem e identidade visual.
 
 A implementação não deve começar até que os bloqueadores 1 e 2 tenham alternativas gratuitas verificadas.
 
@@ -24,7 +24,7 @@ A implementação não deve começar até que os bloqueadores 1 e 2 tenham alter
 - PDF: Print-to-PDF no navegador.
 - Supabase: projeto único com configuração separada por ambiente.
 - Publicação: GitHub Pages deste repositório.
-- O projeto ainda não possui URL pública, chave pública anônima, identidades, catálogo ou identidade visual oficiais.
+- A lista inicial de 30 times e escudos foi fornecida; itens adicionais, contas globais e identidade visual oficial continuam pendentes.
 
 ## Resumo da sequência
 
@@ -367,10 +367,10 @@ Encerrar, reabrir, remover, gerar PDF e aplicar limite máximo.
 
 ### Tarefas
 
-1. Implementar encerramento, reabertura e remoção conforme decisões aprovadas.
-2. Implementar geração e download de PDF.
-3. Implementar contagem e remoção automática após definir o alcance.
-4. Registrar decisões pendentes sem presumir comportamento humano.
+1. Implementar encerramento, reabertura e remoção conforme as regras aprovadas nas seções 4, 9 e 10.
+2. Gerar um resumo neutro por Print-to-PDF do navegador ao encerrar e sob demanda, sem armazenar cópia.
+3. Aplicar limite de dez campeonatos para o sistema inteiro, removendo sem nova confirmação o encerrado mais antigo por `updated_at`; bloquear quando todos estiverem ativos.
+4. Manter a interface de registro/correção de resultados e a política de histórico como decisões pendentes.
 
 ### Responsável e skills
 
@@ -379,20 +379,20 @@ Encerrar, reabrir, remover, gerar PDF e aplicar limite máximo.
 
 ### Dependências
 
-- Decisões pendentes das seções 4, 9 e 10 de [specs/spec.md](spec.md).
+- Regras de remoção, PDF e limite estão aprovadas e registradas nas seções 4, 9 e 10 de [specs/spec.md](spec.md). A interface e a política de histórico de correção de resultados permanecem pendentes.
 
 ### Entregável
 
 - Operações administrativas consistentes.
-- PDF atualizado sob solicitação.
-- Aplicação do limite de dez campeonatos.
+- Resumo imprimível atualizado sob solicitação e ao encerrar.
+- Aplicação transacional do limite global de dez campeonatos.
 
 ### Critérios de conclusão
 
 - Estado, autorização e dependências são consistentes.
-- PDF contém dados aprovados e pode ser gerado novamente.
+- Resumo imprimível contém dados disponíveis e pode ser gerado novamente.
 - Nove campeonatos permitem o décimo.
-- O limite bloqueia ou remove conforme decisão confirmada.
+- Com dez, o encerrado mais antigo por `updated_at` é removido automaticamente; com dez ativos, a criação é bloqueada.
 
 ### Prompt de execução
 
@@ -402,21 +402,22 @@ Implemente a tarefa “Ciclo administrativo, PDF e limite” neste repositório.
 Fontes e contexto:
 - Especificação: specs/spec.md, seções 4, 9 e 10.
 - Instruções: leia AGENTS.md e README.md antes de editar.
-- Dependências: decisões de correção, reabertura, escopo do limite e mecanismo de PDF.
+- Decisões aprovadas: responsável e conta global podem remover ativos; editor só remove encerrados; Print-to-PDF neutro ao encerrar e sob demanda; máximo global de dez com remoção do encerrado de menor `updated_at`, sem confirmação extra.
+- Limitação: reabrir altera o estado, mas a interface de correção de placares e a política de histórico ainda não foram definidas. Não as presuma nesta fase.
 
 O que construir:
 - Encerramento, reabertura e remoção autorizada.
-- Geração sob demanda de resumo em PDF.
+- Geração de resumo imprimível por Print-to-PDF ao encerrar e sob demanda.
 - Controle do máximo de dez campeonatos.
 - Remoção consistente de dependências e preservação do catálogo padrão.
 
 Critérios de aceitação:
 - Usuário não autorizado não altera o campeonato.
 - PDF contém nome, participantes, escudos, resultados, estatísticas e colocações disponíveis.
-- Regerar PDF reflete correções posteriores.
+- Nova geração usa o estado persistido disponível; a interface de correção permanece pendente.
 - Nove campeonatos permitem criar o décimo.
-- Com dez ativos, bloqueia somente conforme a decisão aprovada.
-- Com encerrado elegível, remove o mais antigo conforme o alcance aprovado.
+- Com dez ativos, bloqueia a criação.
+- Com encerrado elegível, remove globalmente o mais antigo por `updated_at`, sem confirmação adicional.
 
 Agentes e skills recomendados:
 - Desenvolvimento - agente: desenvolvedor; skill: desenvolvimento-orientado-por-especificacao.
@@ -425,10 +426,10 @@ Agentes e skills recomendados:
 - Documentação - agente: desenvolvedor; nenhuma skill adicional identificada.
 
 Procedimento:
-1. Confirme decisões humanas antes de implementar estados administrativos.
+1. Siga as decisões aprovadas registradas na especificação; não implemente decisões pendentes de histórico ou formulários de correção.
 2. Implemente operações transacionais ou com reconciliação consistente.
 3. Teste acesso, estados vazios, concorrência e integridade das dependências.
-4. Pare diante de mecanismo de PDF ou alcance do limite não aprovado.
+4. Não aplique migrações em ambiente remoto sem autorização explícita.
 5. Execute verificações disponíveis e registre resultados reais.
 6. Atualize documentação somente para comportamento confirmado.
 
