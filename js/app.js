@@ -204,7 +204,7 @@
 
     return `${getConnectionNotice()}
       <section class="hero" aria-labelledby="home-title">
-        <div>
+        <div class="hero-copy">
           <p class="eyebrow">Organize a competição, acompanhe cada rodada</p>
           <h1 id="home-title" tabindex="-1">Campeonatos de futebol de videogame, em um só lugar.</h1>
           <p>Consulte competições e resultados publicados ou prepare uma revisão das regras antes de criar um campeonato.</p>
@@ -212,6 +212,9 @@
         <div class="hero-actions">
           <a class="button" href="#/create">Preparar campeonato</a>
           <a class="button button-quiet" href="#/rules">Consultar regras</a>
+        </div>
+        <div class="hero-pitch" aria-hidden="true">
+          <span class="hero-pitch-circle"></span>
         </div>
       </section>
       ${listContent}`;

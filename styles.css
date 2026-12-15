@@ -244,16 +244,58 @@ a:hover {
 }
 
 .hero {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   min-height: 17rem;
   align-content: center;
   gap: 1.25rem;
   margin-bottom: 2.5rem;
   padding: clamp(1.5rem, 5vw, 3.75rem);
   border: 1px solid var(--border);
+  border-inline-start: 0.35rem solid var(--accent);
   border-radius: 1rem;
-  background: var(--surface);
+  background: linear-gradient(110deg, var(--surface) 0%, var(--surface) 58%, var(--surface-muted) 100%);
   box-shadow: var(--shadow);
+}
+
+.hero-copy,
+.hero-actions {
+  position: relative;
+  z-index: 1;
+}
+
+.hero-copy {
+  max-width: 46rem;
+}
+
+.hero-pitch {
+  position: absolute;
+  z-index: 0;
+  top: 50%;
+  right: clamp(1.5rem, 7vw, 5rem);
+  width: clamp(10rem, 23vw, 17rem);
+  aspect-ratio: 4 / 3;
+  transform: translateY(-50%);
+  border: 2px solid var(--accent);
+  border-radius: 0.4rem;
+  background:
+    linear-gradient(var(--accent), var(--accent)) center / 2px 100% no-repeat;
+  opacity: 0.15;
+  pointer-events: none;
+}
+
+.hero-pitch-circle {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 36%;
+  aspect-ratio: 1;
+  transform: translate(-50%, -50%);
+  border: 2px solid var(--accent);
+  border-radius: 50%;
 }
 
 .hero-actions,
@@ -910,6 +952,15 @@ a:hover {
     min-height: 14rem;
     margin-bottom: 2rem;
     padding: 1.35rem;
+  }
+
+  .hero-pitch {
+    top: auto;
+    right: -1.5rem;
+    bottom: -3rem;
+    width: 10rem;
+    transform: rotate(-12deg);
+    opacity: 0.1;
   }
 
   .section-heading {
