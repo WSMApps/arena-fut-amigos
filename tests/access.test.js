@@ -92,26 +92,57 @@ test("upload valida tipo, tamanho e nome seguro", () => {
   }, policy), /tamanho permitido/);
 });
 
-test("adaptador de autenticação usa Supabase Auth para Google", () => {
-  let oauthOptions = null;
+test("adaptador de autenticação usa operações de e-mail e senha do Supabase", async () => {
+  const calls = [];
+  const authMethod = (name) => async (...args) => {
+    calls.push({ name, args });
+    return { data: {}, error: null };
+  };
   const adapter = auth.createAuthAdapter({
     auth: {
       getSession: async () => ({ data: { session: null }, error: null }),
-      signInWithOAuth: async (options) => {
-        oauthOptions = options;
-        return { data: {}, error: null };
-      },
+      signInWithPassword: authMethod("signInWithPassword"),
+      signUp: authMethod("signUp"),
+      resetPasswordForEmail: authMethod("resetPasswordForEmail"),
+      updateUser: authMethod("updateUser"),
       signOut: async () => ({ error: null })
     }
   });
 
-  adapter.signInWithGoogle("https://example.github.io/arena-fut-amigos/");
-  return Promise.resolve().then(() => {
-    assert.deepEqual(oauthOptions, {
-      provider: "google",
-      options: { redirectTo: "https://example.github.io/arena-fut-amigos/" }
-    });
-  });
+  await adapter.signInWithPassword("person@example.com", "passphrase");
+  await adapter.signUpWithEmail(
+    "person@example.com",
+    "passphrase",
+    "https://example.github.io/arena-fut-amigos/#/create"
+  );
+  await adapter.sendPasswordReset(
+    "person@example.com",
+    "https://example.github.io/arena-fut-amigos/#/create"
+  );
+  await adapter.updatePassword("new-passphrase");
+
+  assert.deepEqual(calls, [
+    {
+      name: "signInWithPassword",
+      args: [{ email: "person@example.com", password: "passphrase" }]
+    },
+    {
+      name: "signUp",
+      args: [{
+        email: "person@example.com",
+        password: "passphrase",
+        options: { emailRedirectTo: "https://example.github.io/arena-fut-amigos/#/create" }
+      }]
+    },
+    {
+      name: "resetPasswordForEmail",
+      args: [
+        "person@example.com",
+        { redirectTo: "https://example.github.io/arena-fut-amigos/#/create" }
+      ]
+    },
+    { name: "updateUser", args: [{ password: "new-passphrase" }] }
+  ]);
 });
 
 test("migração separa catálogo padrão e times personalizados", () => {
@@ -163,4 +194,15 @@ test("migração controla operações de ciclo de vida e limite global", () => {
   assert.match(migration, /pg_advisory_xact_lock/);
   assert.match(migration, /where status = 'closed'[\s\S]*order by updated_at asc/);
   assert.match(migration, /limite de dez campeonatos ativos foi atingido/i);
+});
+
+test("migração provisiona as contas globais oficiais sem duplicar registros", () => {
+  const migration = fs.readFileSync(
+    path.join(__dirname, "..", "supabase", "migrations", "007_global_accounts.sql"),
+    "utf8"
+  );
+  assert.match(migration, /wimesquit@gmail\.com/);
+  assert.match(migration, /ramonpo\.alves@gmail\.com/);
+  assert.match(migration, /araujovagnerdos@gmail\.com/);
+  assert.match(migration, /on conflict \(email_normalized\) do update[\s\S]*set active = excluded\.active/i);
 });

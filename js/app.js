@@ -4,9 +4,9 @@
   const content = document.getElementById("app-content");
   const environmentStatus = document.getElementById("environment-status");
   const globalFeedback = document.getElementById("global-feedback");
-  const loginButton = document.getElementById("google-login");
-  const logoutButton = document.getElementById("google-logout");
-  const themeButton = document.getElementById("theme-toggle");
+  const championshipMenuSlot = document.getElementById("championship-menu-slot");
+  const loginButton = document.getElementById("email-login");
+  const logoutButton = document.getElementById("email-logout");
   const config = window.ArenaConfig;
   const state = {
     championships: [],
@@ -28,6 +28,11 @@
     configured: false,
     client: null,
     auth: null,
+    authMode: "sign-in",
+    authEmail: "",
+    authMessage: "",
+    authMessageType: "status",
+    authBusy: false,
     signedIn: false,
     authStatus: "unavailable",
     saving: false,
@@ -93,7 +98,7 @@
       } catch {
         return { page: "not-found" };
       }
-      return { page: "championship", id, view: parts[2] || "summary" };
+      return { page: "championship", id, view: parts[2] || null };
     }
     return parts.length === 0 ? { page: "home" } : { page: "not-found" };
   }
@@ -445,6 +450,85 @@
       </div>`;
   }
 
+  function renderEmailAuth() {
+    const mode = state.authMode;
+    const updatePassword = mode === "update-password";
+    const needsPassword = mode === "sign-in" || mode === "sign-up" || updatePassword;
+    const title = mode === "sign-up"
+      ? "Criar conta"
+      : mode === "recover"
+        ? "Redefinir senha"
+        : updatePassword
+          ? "Definir nova senha"
+          : "Entrar com e-mail";
+    const description = mode === "sign-up"
+      ? "Crie uma conta para preparar e gerenciar campeonatos."
+      : mode === "recover"
+        ? "Informe seu e-mail para receber um link de redefinição de senha."
+        : updatePassword
+          ? "Escolha uma nova senha para sua conta."
+          : "Entre com seu e-mail e senha para continuar.";
+    const passwordAutocomplete = mode === "sign-up" || updatePassword
+      ? "new-password"
+      : "current-password";
+    const message = state.authMessage
+      ? `<p class="notice ${state.authMessageType === "error" ? "notice-error" : "notice-success"}"
+          role="${state.authMessageType === "error" ? "alert" : "status"}">${escapeHtml(state.authMessage)}</p>`
+      : "";
+    const emailField = updatePassword
+      ? ""
+      : `<div class="field">
+          <label for="auth-email">E-mail</label>
+          <input id="auth-email" name="email" type="email" required autocomplete="email"
+            value="${escapeHtml(state.authEmail)}">
+        </div>`;
+    const passwordFields = needsPassword
+      ? `<div class="field">
+          <label for="auth-password">Senha</label>
+          <input id="auth-password" name="password" type="password" required
+            autocomplete="${passwordAutocomplete}">
+        </div>
+        ${mode === "sign-up" || updatePassword
+          ? `<div class="field">
+              <label for="auth-password-confirm">Confirmar senha</label>
+              <input id="auth-password-confirm" name="passwordConfirm" type="password"
+                required autocomplete="new-password">
+            </div>`
+          : ""}`
+      : "";
+    const authLinks = mode === "sign-in"
+      ? `<div class="auth-links">
+          <button class="auth-link" type="button" data-auth-mode="sign-up">Criar conta</button>
+          <button class="auth-link" type="button" data-auth-mode="recover">Esqueci a senha</button>
+        </div>`
+      : mode === "update-password"
+        ? ""
+        : `<div class="auth-links">
+            <button class="auth-link" type="button" data-auth-mode="sign-in">Voltar para entrar</button>
+          </div>`;
+    const submitLabel = mode === "sign-up"
+      ? "Criar conta"
+      : mode === "recover"
+        ? "Enviar link de redefinição"
+        : updatePassword
+          ? "Salvar nova senha"
+          : "Entrar";
+
+    return `<section class="auth-panel panel" aria-labelledby="create-auth-title">
+      <h1 id="create-auth-title" tabindex="-1">${title}</h1>
+      <p>${description}</p>
+      ${message}
+      <form id="auth-form" class="auth-form">
+        ${emailField}
+        ${passwordFields}
+        <button class="button" type="submit" ${state.authBusy ? "disabled" : ""}>
+          ${state.authBusy ? "Aguarde…" : submitLabel}
+        </button>
+      </form>
+      ${authLinks}
+    </section>`;
+  }
+
   function renderCreateStep() {
     if (state.configured && state.authStatus === "checking") {
       return `<section class="empty-state" aria-labelledby="create-auth-title">
@@ -452,12 +536,8 @@
         <p role="status">Aguarde enquanto confirmamos sua autenticação.</p>
       </section>`;
     }
-    if (state.configured && !state.signedIn) {
-      return `<section class="empty-state" aria-labelledby="create-auth-title">
-        <h1 id="create-auth-title" tabindex="-1">Entre para criar um campeonato</h1>
-        <p>A criação é uma ação protegida. Faça login com Google para continuar; a autorização final também será validada pelo Supabase.</p>
-        <button class="button" type="button" data-action="login">Entrar com Google</button>
-      </section>`;
+    if (state.authMode === "update-password" || (state.configured && !state.signedIn)) {
+      return renderEmailAuth();
     }
 
     const step = state.currentStep;
@@ -645,7 +725,8 @@
     const views = ["summary", "matches"];
     if (hasTable) views.push("table");
     if (hasBracket) views.push("bracket");
-    const activeView = views.includes(route.view) ? route.view : "summary";
+    const defaultView = championship.format === "round_robin" ? "table" : "summary";
+    const activeView = views.includes(route.view) ? route.view : defaultView;
     const description = championship.description
       ? `<p>${escapeHtml(championship.description)}</p>`
       : "<p>Sem descrição publicada.</p>";
@@ -663,7 +744,7 @@
             ? ""
             : ` (pênaltis ${match.penaltyHome}–${match.penaltyAway})`
         }`
-        : "A disputar";
+        : "vs";
       return `${escapeHtml(participantName(match.homeParticipantId))} ${score} ${escapeHtml(participantName(match.awayParticipantId))}`;
     };
     if (state.printing) {
@@ -702,7 +783,9 @@
             <thead><tr><th scope="col">#</th><th scope="col">Time</th><th scope="col">Pts</th><th scope="col">J</th><th scope="col">V</th><th scope="col">E</th><th scope="col">D</th><th scope="col">GP</th><th scope="col">GC</th><th scope="col">SG</th></tr></thead>
             <tbody>${rows.map((row, index) => `<tr>
               <th scope="row">${index + 1}</th>
-              <td>${escapeHtml(participantName(row.teamId))}</td>
+              <td><span class="standing-team">${participantById.get(row.teamId)?.shieldUrl
+                ? `<img class="standing-shield" src="${escapeHtml(participantById.get(row.teamId).shieldUrl)}" alt="" loading="lazy" decoding="async">`
+                : ""}<span>${escapeHtml(participantName(row.teamId))}</span></span></td>
               <td>${row.points}</td><td>${row.played}</td><td>${row.wins}</td><td>${row.draws}</td>
               <td>${row.losses}</td><td>${row.goalsFor}</td><td>${row.goalsAgainst}</td><td>${row.goalDifference}</td>
             </tr>`).join("")}</tbody>
@@ -713,13 +796,29 @@
     if (activeView === "matches") {
       const orderedMatches = matches.slice().sort((left, right) =>
         left.roundNumber - right.roundNumber || left.matchOrder - right.matchOrder);
+      const matchesByRound = new Map();
+      orderedMatches.forEach((match) => {
+        if (!matchesByRound.has(match.roundNumber)) {
+          matchesByRound.set(match.roundNumber, []);
+        }
+        matchesByRound.get(match.roundNumber).push(match);
+      });
+      const roundSlides = Array.from(matchesByRound.entries()).map(([roundNumber, roundMatches], index) => `
+        <section class="round-slide" aria-labelledby="round-heading-${index + 1}">
+          <h3 id="round-heading-${index + 1}">Rodada ${escapeHtml(roundNumber)}</h3>
+          <ol class="fixture-list" aria-label="Partidas da rodada ${escapeHtml(roundNumber)}">
+            ${roundMatches.map((match) => `<li>
+              ${match.groupId ? `<span class="fixture-meta">Grupo ${escapeHtml(match.groupId)}</span>` : ""}
+              <span>${matchLine(match)}</span>
+            </li>`).join("")}
+          </ol>
+        </section>`).join("");
       viewContent = `<section class="panel" aria-labelledby="matches-title">
         <h2 id="matches-title">Partidas</h2>
-        ${orderedMatches.length
-          ? `<ol class="fixture-list">${orderedMatches.map((match) => `<li>
-              <span class="fixture-meta">${match.groupId ? `Grupo ${escapeHtml(match.groupId)} · ` : ""}Rodada ${match.roundNumber}</span>
-              <span>${matchLine(match)}</span>
-            </li>`).join("")}</ol>`
+        ${roundSlides
+          ? `<div class="rounds-carousel" role="region"
+              aria-label="Partidas por rodada. Use rolagem horizontal para ver as próximas rodadas."
+              tabindex="0">${roundSlides}</div>`
           : `<p class="empty-state">Ainda não há partidas geradas.</p>`}
       </section>`;
     } else if (activeView === "table") {
@@ -798,32 +897,35 @@
     }
 
     const permissions = state.detail.permissions || {};
-    const printAction = `<section class="admin-actions print-actions" aria-label="Resumo para impressão">
-      <button class="button button-quiet" type="button" data-action="print-summary"
+    const menuActions = `<button class="button button-quiet" type="button" data-action="print-summary"
         ${state.adminAction ? "disabled" : ""}>Imprimir ou salvar resumo em PDF</button>
-    </section>`;
-    const adminActions = permissions.canManage
-      ? `<section class="admin-actions" aria-label="Ações administrativas">
-          ${permissions.canClose
-            ? `<button class="button" type="button" data-action="close-championship"
-                ${state.adminAction ? "disabled" : ""}>${
-                  state.adminAction === "close" ? "Encerrando…" : "Encerrar e gerar PDF"
-                }</button>`
-            : ""}
-          ${permissions.canReopen
-            ? `<button class="button button-quiet" type="button" data-action="reopen-championship"
-                ${state.adminAction ? "disabled" : ""}>${
-                  state.adminAction === "reopen" ? "Reabrindo…" : "Reabrir campeonato"
-                }</button>`
-            : ""}
-          ${permissions.canDelete
-            ? `<button class="button button-danger" type="button" data-action="delete-championship"
-                ${state.adminAction ? "disabled" : ""}>${
-                  state.adminAction === "delete" ? "Removendo…" : "Remover campeonato"
-                }</button>`
-            : ""}
-        </section>`
-      : state.detail.permissionsError && state.signedIn
+      ${permissions.canClose
+        ? `<button class="button" type="button" data-action="close-championship"
+            ${state.adminAction ? "disabled" : ""}>${
+              state.adminAction === "close" ? "Encerrando…" : "Encerrar e gerar PDF"
+            }</button>`
+        : ""}
+      ${permissions.canReopen
+        ? `<button class="button button-quiet" type="button" data-action="reopen-championship"
+            ${state.adminAction ? "disabled" : ""}>${
+              state.adminAction === "reopen" ? "Reabrindo…" : "Reabrir campeonato"
+            }</button>`
+        : ""}
+      ${permissions.canDelete
+        ? `<button class="button button-danger" type="button" data-action="delete-championship"
+            ${state.adminAction ? "disabled" : ""}>${
+              state.adminAction === "delete" ? "Removendo…" : "Remover campeonato"
+            }</button>`
+        : ""}`;
+    championshipMenuSlot.innerHTML = `<details class="admin-menu">
+      <summary aria-label="Abrir menu de ações do campeonato" title="Ações do campeonato">
+        <img class="gear-icon" src="assets/championship-menu.png" alt="" width="24" height="24">
+      </summary>
+      <div class="admin-menu-panel" aria-label="Ações do campeonato">${menuActions}</div>
+    </details>`;
+    championshipMenuSlot.hidden = false;
+
+    const adminActions = state.detail.permissionsError && state.signedIn
         ? `<p class="notice notice-warning" role="status">Não foi possível verificar as ações administrativas. Recarregue a página; as ações permanecem bloqueadas.</p>`
         : "";
 
@@ -832,12 +934,16 @@
         <h1 id="detail-title" tabindex="-1">${escapeHtml(championship.name)}</h1>
       </header>
       <nav class="championship-tabs" aria-label="Visualizações do campeonato">
-        ${championshipViewLink(route.id, "summary", "Resumo", activeView)}
-        ${championshipViewLink(route.id, "matches", "Partidas", activeView)}
-        ${hasTable ? championshipViewLink(route.id, "table", "Classificação", activeView) : ""}
-        ${hasBracket ? championshipViewLink(route.id, "bracket", "Chave", activeView) : ""}
+        ${(championship.format === "round_robin"
+          ? ["table", "matches", "summary"]
+          : ["summary", "matches", ...(hasTable ? ["table"] : []), ...(hasBracket ? ["bracket"] : [])]
+        ).map((view) => championshipViewLink(route.id, view, {
+          summary: "Resumo",
+          matches: "Partidas",
+          table: "Classificação",
+          bracket: "Chave"
+        }[view], activeView)).join("")}
       </nav>
-      ${printAction}
       ${adminActions}
       ${viewContent}`;
   }
@@ -855,6 +961,8 @@
 
   function render(options = {}) {
     const route = currentRoute();
+    championshipMenuSlot.innerHTML = "";
+    championshipMenuSlot.hidden = true;
     if (route.page === "championship" && state.configured && state.detail.id !== route.id) {
       state.detailRequestId += 1;
       state.detail = { id: route.id, status: "loading", participants: [], matches: [] };
@@ -879,6 +987,7 @@
       content.innerHTML = renderRules();
     } else if (route.page === "create") {
       content.innerHTML = renderCreateStep();
+      bindAuthForm();
       bindCreateForm();
     } else if (route.page === "championship") {
       content.innerHTML = renderChampionship(route);
@@ -893,6 +1002,7 @@
       heading.focus({ preventScroll: true });
     }
     bindSharedActions();
+    bindChampionshipMenuActions();
   }
 
   function updateFormatOptions() {
@@ -1149,10 +1259,6 @@
         loadPublicData();
       });
     }
-    const login = content.querySelector('[data-action="login"]');
-    if (login) {
-      login.addEventListener("click", handleLogin);
-    }
     const reloadDetail = content.querySelector('[data-action="reload-detail"]');
     if (reloadDetail) {
       reloadDetail.addEventListener("click", () => {
@@ -1191,6 +1297,25 @@
     if (repeatPrintButton) {
       repeatPrintButton.addEventListener("click", repeatPrinting);
     }
+  }
+
+  function bindChampionshipMenuActions() {
+    const menu = championshipMenuSlot.querySelector(".admin-menu");
+    if (!menu) {
+      return;
+    }
+    const actions = [
+      ["print-summary", () => startPrinting()],
+      ["close-championship", () => handleLifecycleAction("close")],
+      ["reopen-championship", () => handleLifecycleAction("reopen")],
+      ["delete-championship", () => handleLifecycleAction("delete")]
+    ];
+    actions.forEach(([action, handler]) => {
+      const button = menu.querySelector(`[data-action="${action}"]`);
+      if (button) {
+        button.addEventListener("click", handler);
+      }
+    });
   }
 
   async function handleLifecycleAction(action) {
@@ -1373,22 +1498,124 @@
     loadChampionshipDetails(route.id, state.detailRequestId);
   }
 
-  async function handleLogin(event) {
-    const button = event && event.currentTarget ? event.currentTarget : loginButton;
-    if (!state.auth) {
-      announce("O login não está disponível: a configuração do Supabase ainda não foi concluída.");
+  function handleLogin() {
+    state.authMode = "sign-in";
+    state.authMessage = "";
+    if (currentRoute().page === "create") {
+      render({ focusHeading: true });
+    } else {
+      window.location.hash = "#/create";
+    }
+  }
+
+  function authRedirectUrl() {
+    const url = new URL(window.location.href);
+    url.hash = "";
+    return url.href;
+  }
+
+  function authErrorMessage(error, mode) {
+    const detail = `${error && error.code || ""} ${error && error.message || ""}`.toLowerCase();
+    if (/invalid_credentials|invalid login credentials/.test(detail)) {
+      return "E-mail ou senha incorretos.";
+    }
+    if (/email_not_confirmed|email not confirmed/.test(detail)) {
+      return "Confirme seu e-mail pelo link enviado antes de entrar.";
+    }
+    if (/user_already_exists|already registered/.test(detail)) {
+      return "Já existe uma conta com este e-mail. Entre ou redefina a senha.";
+    }
+    if (/password.*(weak|short|characters)|weak_password/.test(detail)) {
+      return "A senha não atende aos requisitos configurados para este projeto.";
+    }
+    if (mode === "sign-up") {
+      return "Não foi possível criar a conta. Verifique o e-mail e os requisitos de senha.";
+    }
+    if (mode === "recover") {
+      return "Não foi possível enviar o link. Verifique a configuração de e-mail do projeto.";
+    }
+    if (mode === "update-password") {
+      return "Não foi possível atualizar a senha. Solicite um novo link de redefinição.";
+    }
+    return "Não foi possível entrar. Verifique o e-mail e a senha e tente novamente.";
+  }
+
+  function bindAuthForm() {
+    const form = document.getElementById("auth-form");
+    if (!form) {
       return;
     }
-    button.disabled = true;
-    try {
-      const result = await state.auth.signInWithGoogle(window.location.href);
-      if (result && result.error) {
-        throw result.error;
+
+    form.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      const emailInput = form.elements.email;
+      const passwordInput = form.elements.password;
+      const confirmationInput = form.elements.passwordConfirm;
+      const email = emailInput ? emailInput.value.trim() : "";
+      const password = passwordInput ? passwordInput.value : "";
+      const confirmation = confirmationInput ? confirmationInput.value : "";
+      const mode = state.authMode;
+      state.authEmail = email;
+      state.authMessage = "";
+
+      if ((mode === "sign-up" || mode === "update-password") && password !== confirmation) {
+        state.authMessage = "As senhas não correspondem.";
+        state.authMessageType = "error";
+        render();
+        return;
       }
-    } catch {
-      announce("Não foi possível iniciar o login com Google. Verifique a configuração de autenticação.");
-      button.disabled = false;
-    }
+
+      const submit = form.querySelector('[type="submit"]');
+      state.authBusy = true;
+      if (submit) {
+        submit.disabled = true;
+        submit.textContent = "Aguarde…";
+      }
+
+      try {
+        let result;
+        if (mode === "sign-in") {
+          result = await state.auth.signInWithPassword(email, password);
+        } else if (mode === "sign-up") {
+          result = await state.auth.signUpWithEmail(email, password, authRedirectUrl());
+        } else if (mode === "recover") {
+          result = await state.auth.sendPasswordReset(email, authRedirectUrl());
+        } else {
+          result = await state.auth.updatePassword(password);
+        }
+        if (result && result.error) {
+          throw result.error;
+        }
+
+        if (mode === "sign-up") {
+          state.authMessage = result && result.data && result.data.session
+            ? "Conta criada. Você já pode continuar."
+            : "Conta criada. Confira seu e-mail para confirmar o endereço antes de entrar.";
+          state.authMessageType = "status";
+          state.authMode = result && result.data && result.data.session ? "sign-in" : mode;
+        } else if (mode === "recover") {
+          state.authMessage = "Se o endereço estiver cadastrado, enviaremos um link para redefinir a senha.";
+          state.authMessageType = "status";
+        } else if (mode === "update-password") {
+          state.authMode = "sign-in";
+          announce("Senha atualizada.");
+        }
+      } catch (error) {
+        state.authMessage = authErrorMessage(error, mode);
+        state.authMessageType = "error";
+      } finally {
+        state.authBusy = false;
+        render();
+      }
+    });
+
+    content.querySelectorAll("[data-auth-mode]").forEach((button) => {
+      button.addEventListener("click", () => {
+        state.authMode = button.dataset.authMode;
+        state.authMessage = "";
+        render({ focusHeading: true });
+      });
+    });
   }
 
   async function handleLogout() {
@@ -1402,6 +1629,7 @@
         throw result.error;
       }
       state.signedIn = false;
+      state.authMode = "sign-in";
       updateAuthControls();
       announce("Sessão encerrada.");
     } catch {
@@ -1409,40 +1637,6 @@
     } finally {
       logoutButton.disabled = false;
     }
-  }
-
-  function initializeTheme() {
-    let savedTheme = null;
-    try {
-      savedTheme = window.localStorage.getItem("arena-theme");
-    } catch {
-      savedTheme = null;
-    }
-    applyTheme(savedTheme === "dark" ? "dark" : "light");
-  }
-
-  function applyTheme(theme) {
-    const dark = theme === "dark";
-    document.documentElement.dataset.theme = dark ? "dark" : "light";
-    themeButton.setAttribute("aria-pressed", String(dark));
-    themeButton.setAttribute("aria-label", dark ? "Ativar tema claro" : "Ativar tema escuro");
-    const label = themeButton.querySelector(".theme-label");
-    if (label) {
-      label.textContent = dark ? "Tema claro" : "Tema escuro";
-    }
-    document.querySelector('meta[name="theme-color"]').content = dark ? "#151a1e" : "#ffffff";
-  }
-
-  function toggleTheme() {
-    const next = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
-    applyTheme(next);
-    try {
-      window.localStorage.setItem("arena-theme", next);
-    } catch {
-      announce("Tema alterado nesta visita; o navegador não permitiu guardar a preferência.");
-      return;
-    }
-    announce(`Tema ${next === "dark" ? "escuro" : "claro"} ativado.`);
   }
 
   async function loadPublicData() {
@@ -1684,7 +1878,14 @@
     });
 
     if (state.client.auth && typeof state.client.auth.onAuthStateChange === "function") {
-      state.client.auth.onAuthStateChange((_event, session) => {
+      state.client.auth.onAuthStateChange((event, session) => {
+        if (event === "PASSWORD_RECOVERY") {
+          state.authMode = "update-password";
+          state.authMessage = "";
+          if (currentRoute().page !== "create") {
+            window.location.hash = "#/create";
+          }
+        }
         const wasSignedIn = state.signedIn;
         state.signedIn = Boolean(session);
         state.authStatus = "ready";
@@ -1700,7 +1901,6 @@
 
   loginButton.addEventListener("click", handleLogin);
   logoutButton.addEventListener("click", handleLogout);
-  themeButton.addEventListener("click", toggleTheme);
   window.addEventListener("hashchange", () => {
     if (state.printing) {
       finishPrinting();
@@ -1710,7 +1910,6 @@
   });
   window.addEventListener("afterprint", finishPrinting);
 
-  initializeTheme();
   configureBackend();
   render();
   loadPublicData();

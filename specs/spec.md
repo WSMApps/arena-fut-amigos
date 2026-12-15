@@ -17,23 +17,24 @@ Organizar campeonatos de futebol de videogame em celular e computador. Permitir 
 - Nenhuma credencial secreta ou chave privada deve entrar no frontend ou no repositório.
 - Toda chave acessível ao navegador será tratada como chave pública e protegida por políticas adequadas.
 - Dados temporários de demonstração serão usados apenas em desenvolvimento ou teste e ficarão separados do catálogo definitivo.
-- A lista inicial de 30 times e escudos foi fornecida pelo responsável; novos itens poderão ser adicionados. Contas Google globais e regras dos editores ainda dependem de fornecimento oficial.
+- A lista inicial de 30 times e escudos foi fornecida pelo responsável; novos itens poderão ser adicionados. As contas globais foram fornecidas; as regras dos editores ainda dependem de fornecimento oficial.
 
 ## 3. Contas e autenticação
 
 ### Objetivo
 
-Permitir login Google e controlar responsabilidades de visitante, responsável, editor e conta global.
+Permitir login por e-mail e senha e controlar responsabilidades de visitante, responsável, editor e conta global.
 
 ### Requisitos
 
 - O visitante consulta campeonatos e resultados sem conta.
+- O usuário pode criar uma conta e entrar com e-mail e senha; a recuperação de senha usa link enviado ao e-mail.
 - Criar, editar, excluir ou gerenciar exige autenticação conforme o papel autorizado.
 - O criador inicial é responsável pelo campeonato.
 - O responsável pode indicar editores por e-mail.
 - A indicação não exige conta existente e fica pendente até autenticação compatível.
 - Esta versão não envia convites automáticos por e-mail.
-- Existem três contas Google globais com acesso total, mas suas identidades serão fornecidas posteriormente.
+- As contas globais com acesso total são `wimesquit@gmail.com`, `ramonpo.alves@gmail.com` e `araujovagnerdos@gmail.com`.
 
 ### Matriz de acessos
 
@@ -51,15 +52,17 @@ Permitir login Google e controlar responsabilidades de visitante, responsável, 
 
 1. Visitante abre competição pública.
 2. Usuário inicia ação protegida.
-3. Sistema solicita login Google.
-4. Sistema valida identidade e papel.
+3. Sistema solicita e-mail e senha, oferecendo cadastro ou recuperação de senha.
+4. Sistema valida a confirmação do endereço, identidade e papel.
 5. Responsável informa o e-mail do editor.
 6. Permissão fica pendente até a conta correspondente autenticar.
 
 ### Arquitetura e segurança
 
-- Usar Supabase Auth com Google.
+- Usar Supabase Auth com e-mail e senha, incluindo cadastro e recuperação de senha.
+- Exigir confirmação de e-mail antes de liberar sessão, em especial para impedir que um endereço global não verificado obtenha acesso administrativo.
 - Validar autorização no backend ou pelas políticas do banco.
+- Provisionar as contas globais por e-mail normalizado na migração 007; a lista não é carregada no frontend.
 - Usar identidade estável da conta, não apenas o nome exibido.
 - Não armazenar credenciais no código-fonte ou no frontend.
 - Exibir e-mail apenas em contextos administrativos necessários.
@@ -68,6 +71,8 @@ Permitir login Google e controlar responsabilidades de visitante, responsável, 
 
 - Visitante consulta conteúdo público sem sessão.
 - Ação protegida sem sessão solicita login.
+- Usuário consegue criar conta, entrar e solicitar redefinição de senha.
+- Endereço não confirmado não recebe sessão autenticada.
 - Criador autenticado se torna responsável.
 - Conta não autorizada não gerencia campeonato alheio.
 - Indicação pendente ativa apenas para identidade compatível.
@@ -75,11 +80,10 @@ Permitir login Google e controlar responsabilidades de visitante, responsável, 
 
 ### Testes
 
-Testar usuário anônimo, responsável, editor autorizado, editor não autorizado, conta global e conta normal tentando ações protegidas.
+Testar usuário anônimo, cadastro, login, redefinição de senha, e-mail não confirmado, responsável, editor autorizado, editor não autorizado, conta global e conta normal tentando ações protegidas.
 
 ### Pendências
 
-- Identidades das três contas Google.
 - Regras completas dos editores, inclusive excluir, remover editores e criar.
 - Alias não é removido ou convertido automaticamente; a comparação usa o e-mail normalizado apenas em minúsculas e sem espaços.
 - Remover editor revoga o acesso imediatamente.
@@ -209,7 +213,7 @@ Testar criação completa, edição, encerramento, reabertura, remoção, autori
 
 ### Testes
 
-Cobrir mínimos, totais altos, potências de dois, chaves incompletas, empates múltiplos e todos os cruzamentos.
+Cobrir mínimos, totais altos, potências de dois, chaves incompletas, empates múltiplos e todos os cruzamentos. Um cenário sintético de pontos corridos com 22 times verifica 21 rodadas, 231 partidas únicas e 21 partidas por time; não é dado publicado.
 
 ### Pendências
 
@@ -331,6 +335,11 @@ Testar vitória, empate, derrota, placares altos, data ausente, pênaltis, corre
 - Encerrados vão do mais recente ao mais antigo.
 - Cartão mostra nome, formato, situação e quantidade de times.
 - Página do campeonato oferece resumo, partidas, classificação ou grupos e chave quando aplicável.
+- Em pontos corridos, Classificação é a visualização inicial e a primeira aba.
+- A classificação exibe o escudo junto ao nome quando disponível e mantém o nome quando não há escudo.
+- A visualização Partidas agrupa confrontos por rodada e permite navegar horizontalmente entre rodadas.
+- Confrontos sem resultado exibem os nomes dos times separados por “vs”.
+- O menu de engrenagem no cabeçalho reúne impressão do resumo e ações administrativas permitidas ao usuário.
 - No celular, abas podem ser roladas horizontalmente.
 - Resumo mostra estado, formato, próximos jogos, resultados recentes, líder e campeão quando decidido.
 - Pontos corridos mostra tabela.
@@ -349,7 +358,8 @@ Testar vitória, empate, derrota, placares altos, data ausente, pênaltis, corre
 ### Arquitetura
 
 - Interface responsiva mobile-first.
-- O tema claro usa fundo neutro e verde nos controles; o tema escuro usa superfícies verde-escuras com botões em tom dourado contrastante. As cores não definem nem antecipam a identidade visual oficial.
+- A interface usa tema claro fixo, com fundo neutro e controles verdes. As cores não definem nem antecipam a identidade visual oficial.
+- Logos de competições fornecidos podem aparecer apenas como marca-d'água alinhada no topo das telas, sem representar competições disponíveis nem vínculo oficial.
 - Dados públicos não exigem sessão.
 - Evitar dependência de código servidor no GitHub Pages.
 
@@ -362,6 +372,9 @@ Testar vitória, empate, derrota, placares altos, data ausente, pênaltis, corre
 - Resumo destaca campeão após decisão.
 - Em celular, visualizações continuam acessíveis sem perder conteúdo essencial.
 - O título e as ações principais da página inicial permanecem claros em telas pequenas e grandes.
+- Em pontos corridos, o campeonato abre na classificação e mantém Resumo acessível como aba.
+- Em Partidas, cada rodada é distinguível e as próximas rodadas podem ser alcançadas por rolagem horizontal e teclado.
+- O menu do cabeçalho oferece impressão e mantém ações administrativas identificadas por rótulos, somente conforme a autorização existente.
 
 ### Testes
 
@@ -461,35 +474,27 @@ Testar 9, 10 ativos, mistura ativo/encerrado e múltiplos encerrados em datas di
 
 - Nenhuma decisão de alcance, ordenação ou confirmação permanece pendente.
 
-## 11. Tema e página de regras
+## 11. Página de regras
 
 ### Requisitos
 
-- Tema claro é o padrão inicial.
-- Menu permite alternar tema sem login.
-- Preferência é lembrada em visitas compatíveis.
 - Página Regras está no menu principal e na navegação inferior mobile.
 - Regras explica formatos, mínimos, sorteios, classificação, partidas, chaves e resultados.
 - Regras não explica contas, permissões ou infraestrutura técnica.
 
 ### Fluxo
 
-1. Visitante acessa o site sem preferência salva.
-2. Sistema aplica tema claro.
-3. Visitante alterna tema no menu.
-4. Sistema preserva preferência.
-5. Visitante abre página Regras.
+1. Visitante abre o site sem login.
+2. Visitante abre a página Regras pelo menu principal ou navegação inferior.
 
 ### Critérios de aceitação
 
-- Primeira visita usa tema claro.
-- Alteração persiste em recarregamento ou próxima visita compatível.
 - Visitante lê Regras sem login.
 - Conteúdo não inclui contas, permissões ou detalhes técnicos.
 
 ### Testes
 
-Testar primeira visita, alternância, persistência, recarregamento e acessibilidade dos links.
+Testar acesso público, navegação por teclado e acessibilidade dos links.
 
 ## 12. Arquitetura e integrações
 
@@ -506,7 +511,7 @@ Testar primeira visita, alternância, persistência, recarregamento e acessibili
 ### Arquitetura
 
 - Interface estática responsiva em HTML, CSS e JavaScript sem framework.
-- Supabase Auth para Google.
+- Supabase Auth para e-mail e senha.
 - PostgreSQL ou recurso equivalente do Supabase para dados.
 - Escudos do catálogo padrão em `assets/team-shields/`; escudos personalizados no Supabase Storage.
 - PDF gerado no navegador por Print-to-PDF.

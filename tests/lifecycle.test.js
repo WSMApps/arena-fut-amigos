@@ -53,6 +53,27 @@ test("gera resumo de impressão com participantes, classificação e resultados"
   assert.match(html, /Encerrado/);
 });
 
+test("exibe confrontos sem resultado como vs no resumo de impressão", () => {
+  const html = lifecycle.buildPrintSummary({
+    name: "Copa",
+    format: "round_robin",
+    status: "active"
+  }, [
+    { id: "a", name: "Alfa", groupId: null },
+    { id: "b", name: "Beta", groupId: null }
+  ], [{
+    matchOrder: 1,
+    roundNumber: 1,
+    matchType: "league",
+    status: "scheduled",
+    homeParticipantId: "a",
+    awayParticipantId: "b"
+  }], rules);
+
+  assert.match(html, /Alfa vs Beta/);
+  assert.doesNotMatch(html, /A disputar/);
+});
+
 test("inclui escudos disponíveis e escapa dados vindos do banco", () => {
   const html = lifecycle.buildPrintSummary({
     name: "<Copa>",

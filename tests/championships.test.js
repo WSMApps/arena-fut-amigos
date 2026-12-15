@@ -31,6 +31,35 @@ test("monta a solicitação completa para pontos corridos", () => {
   assert.ok(args.p_matches.every((match) => match.matchType === "league"));
 });
 
+test("monta campeonato de exemplo de pontos corridos com 22 times", () => {
+  const teams = makeTeams(22);
+  const args = championships.buildCreationArguments({
+    name: "Campeonato de exemplo — 22 times",
+    format: "round_robin",
+    selectedTeamIds: teams.map((team) => team.id),
+    doubleRound: false,
+    seed: 22
+  }, teams, rules);
+  const matchesPerRound = new Map();
+  const appearancesPerTeam = new Map(teams.map((team, index) => [index + 1, 0]));
+  const uniquePairs = new Set();
+
+  for (const match of args.p_matches) {
+    matchesPerRound.set(match.roundNumber, (matchesPerRound.get(match.roundNumber) || 0) + 1);
+    appearancesPerTeam.set(match.homeIndex, appearancesPerTeam.get(match.homeIndex) + 1);
+    appearancesPerTeam.set(match.awayIndex, appearancesPerTeam.get(match.awayIndex) + 1);
+    uniquePairs.add([match.homeIndex, match.awayIndex].sort((a, b) => a - b).join("-"));
+  }
+
+  assert.equal(args.p_name, "Campeonato de exemplo — 22 times");
+  assert.equal(args.p_teams.length, 22);
+  assert.equal(args.p_matches.length, 231);
+  assert.equal(matchesPerRound.size, 21);
+  assert.ok(Array.from(matchesPerRound.values()).every((count) => count === 11));
+  assert.equal(uniquePairs.size, 231);
+  assert.ok(Array.from(appearancesPerTeam.values()).every((count) => count === 21));
+});
+
 test("persiste distribuição ajustada e partidas por grupo", () => {
   const teams = makeTeams(12);
   const distribution = rules.distributeGroups(teams.map((team) => team.id), 4, { seed: 30 });

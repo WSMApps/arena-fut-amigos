@@ -54,7 +54,7 @@
         return `Folga — ${escape(participantName(match.homeParticipantId || match.awayParticipantId))}`;
       }
       if (match.status !== "played") {
-        return `${escape(participantName(match.homeParticipantId))} x ${escape(participantName(match.awayParticipantId))} — A disputar`;
+        return `${escape(participantName(match.homeParticipantId))} vs ${escape(participantName(match.awayParticipantId))}`;
       }
       const penalties = match.penaltyHome === null || match.penaltyHome === undefined
         ? ""

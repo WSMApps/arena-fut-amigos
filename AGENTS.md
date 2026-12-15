@@ -11,12 +11,12 @@ Este arquivo contém instruções duradouras para agentes que trabalham neste re
 
 ## Limites permanentes
 
-- Não inventar catálogo de times, escudos, contas Google, regras dos editores ou identidade visual.
+- Não inventar catálogo de times, escudos, contas globais, regras dos editores ou identidade visual.
 - Não adicionar plano pago, cobrança ou upgrade presumido.
 - Confirmar no nível gratuito todo recurso, integração ou configuração antes de implementá-lo.
 - Não executar código de servidor no GitHub Pages.
 - Não gravar credenciais, chaves privadas ou tokens no frontend ou no repositório.
-- Não integrar contas Google antes de receber dados ou credenciais oficiais do responsável.
+- Não armazenar senhas ou credenciais de e-mail no frontend ou no repositório. Contas globais oficiais são provisionadas pela migração 007.
 
 ## Arquitetura aprovada
 
@@ -32,7 +32,7 @@ Este arquivo contém instruções duradouras para agentes que trabalham neste re
 - Tratar qualquer chave acessível ao navegador como chave pública.
 - Proteger dados sensíveis e operações administrativas por políticas adequadas.
 - Usar dados temporários somente em desenvolvimento ou teste e marcá-los claramente.
-- Manter importadores e configurações preparados para o catálogo, escudos, contas globais e editores que serão fornecidos depois.
+- Manter importadores e configurações preparados para catálogo, escudos e regras dos editores que serão fornecidos depois.
 
 ## Antes de implementar mudanças
 

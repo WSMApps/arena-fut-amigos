@@ -22,11 +22,21 @@
         }
         return result.data ? result.data.session : null;
       },
-      signInWithGoogle: async function (redirectTo) {
-        return client.auth.signInWithOAuth({
-          provider: "google",
-          options: redirectTo ? { redirectTo } : undefined
+      signInWithPassword: async function (email, password) {
+        return client.auth.signInWithPassword({ email, password });
+      },
+      signUpWithEmail: async function (email, password, redirectTo) {
+        return client.auth.signUp({
+          email,
+          password,
+          options: redirectTo ? { emailRedirectTo: redirectTo } : undefined
         });
+      },
+      sendPasswordReset: async function (email, redirectTo) {
+        return client.auth.resetPasswordForEmail(email, redirectTo ? { redirectTo } : undefined);
+      },
+      updatePassword: async function (password) {
+        return client.auth.updateUser({ password });
       },
       signOut: async function () {
         return client.auth.signOut();

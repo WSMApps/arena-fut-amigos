@@ -3,17 +3,18 @@
   font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   font-synthesis: none;
   text-rendering: optimizeLegibility;
-  background: #f5f6f7;
-  color: #17212b;
-  --page: #f5f6f7;
+  background: #edf2ee;
+  color: #17241b;
+  --page: #edf2ee;
   --surface: #ffffff;
-  --surface-muted: #e8f1e9;
-  --text: #17212b;
-  --text-muted: #53616d;
-  --border: #d0ddd2;
+  --surface-muted: #f0f5f0;
+  --text: #17241b;
+  --text-muted: #536259;
+  --border: #d5dfd6;
   --accent: #28643a;
   --accent-hover: #1d4d2d;
   --accent-text: #ffffff;
+  --accent-soft: #e4efe5;
   --focus: #ffd166;
   --notice-bg: #f2f6f2;
   --notice-border: #607367;
@@ -23,32 +24,7 @@
   --error-border: #a52a20;
   --success-bg: #edf7f0;
   --success-border: #287244;
-  --shadow: 0 0.6rem 1.8rem rgb(10 35 18 / 0.2);
-}
-
-:root[data-theme="dark"] {
-  color-scheme: dark;
-  background: #14281b;
-  color: #edf2f5;
-  --page: #14281b;
-  --surface: #1d2b21;
-  --surface-muted: #293a2d;
-  --text: #edf2f5;
-  --text-muted: #c1cec4;
-  --border: #46594a;
-  --accent: #e6b84a;
-  --accent-hover: #f2cb70;
-  --accent-text: #1c281d;
-  --focus: #f7d985;
-  --notice-bg: #24352a;
-  --notice-border: #9baa9c;
-  --warning-bg: #40371e;
-  --warning-border: #f0cf75;
-  --error-bg: #3d2825;
-  --error-border: #f08c83;
-  --success-bg: #203a29;
-  --success-border: #8bc99a;
-  --shadow: 0 0.6rem 1.8rem rgb(0 0 0 / 0.24);
+  --shadow: 0 0.35rem 1rem rgb(20 45 26 / 0.08);
 }
 
 * {
@@ -68,6 +44,7 @@ body {
   margin: 0;
   background: var(--page);
   color: var(--text);
+  line-height: 1.5;
 }
 
 button,
@@ -113,15 +90,16 @@ a:hover {
   justify-content: space-between;
   gap: 1.25rem;
   width: min(100% - 2rem, 76rem);
-  min-height: 5rem;
+  min-height: 4.5rem;
   margin: 0 auto;
   border-bottom: 1px solid var(--border);
 }
 
 .brand {
   color: var(--text);
-  font-size: 1.12rem;
-  font-weight: 750;
+  font-family: "Bahnschrift", "Segoe UI", sans-serif;
+  font-size: 1.18rem;
+  font-weight: 800;
   text-decoration: none;
   white-space: nowrap;
 }
@@ -133,31 +111,43 @@ a:hover {
   gap: 0.5rem;
 }
 
+.championship-menu-slot {
+  display: flex;
+  align-items: center;
+}
+
 .primary-nav a:not(.button) {
-  padding: 0.6rem 0.75rem;
-  border-radius: 0.45rem;
+  min-height: 2.75rem;
+  display: inline-flex;
+  align-items: center;
+  padding: 0.6rem 0.8rem;
+  border-radius: 0.4rem;
   color: var(--text);
   font-weight: 600;
   text-decoration: none;
+  transition: background-color 140ms ease, color 140ms ease;
 }
 
 .primary-nav a[aria-current="page"],
 .mobile-nav a[aria-current="page"] {
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-weight: 750;
+}
+
+.primary-nav a:not(.button):hover {
   background: var(--surface-muted);
-  text-decoration: underline;
-  text-decoration-thickness: 0.12em;
-  text-underline-offset: 0.3em;
 }
 
 .button {
   display: inline-flex;
-  min-height: 2.85rem;
+  min-height: 2.9rem;
   align-items: center;
   justify-content: center;
   gap: 0.5rem;
   padding: 0.7rem 1rem;
   border: 1px solid var(--accent);
-  border-radius: 0.5rem;
+  border-radius: 0.4rem;
   background: var(--accent);
   color: var(--accent-text);
   cursor: pointer;
@@ -171,6 +161,13 @@ a:hover {
   border-color: var(--accent-hover);
   background: var(--accent-hover);
   color: var(--accent-text);
+}
+
+.button,
+.championship-tabs a,
+.format-option,
+.team-option {
+  transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease;
 }
 
 .button:disabled {
@@ -211,10 +208,42 @@ a:hover {
 }
 
 .page-shell {
+  position: relative;
+  isolation: isolate;
   width: min(100% - 2rem, 76rem);
   min-height: 62vh;
   margin: 0 auto;
-  padding: 2.5rem 0 4rem;
+  padding: 3.5rem 0 4rem;
+}
+
+.page-shell::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  top: 0.25rem;
+  left: 50%;
+  width: min(100%, 52rem);
+  height: 3rem;
+  transform: translateX(-50%);
+  pointer-events: none;
+  opacity: 0.12;
+  mix-blend-mode: multiply;
+  background-image:
+    url("assets/competition-logos/premier-league.png"),
+    url("assets/competition-logos/laliga.png"),
+    url("assets/competition-logos/bundesliga.png"),
+    url("assets/competition-logos/serie-a.png"),
+    url("assets/competition-logos/fifa-world-cup.png"),
+    url("assets/competition-logos/champions-league.png");
+  background-repeat: no-repeat;
+  background-size: 8rem auto;
+  background-position:
+    0 center,
+    8.75rem center,
+    17.5rem center,
+    26.25rem center,
+    35rem center,
+    43.75rem center;
 }
 
 .page-shell:focus {
@@ -229,8 +258,9 @@ a:hover {
 .page-heading h1,
 .hero h1 {
   margin: 0 0 0.7rem;
-  font-size: clamp(2rem, 5vw, 3.35rem);
-  letter-spacing: -0.035em;
+  font-family: "Bahnschrift", "Segoe UI", sans-serif;
+  font-size: clamp(1.9rem, 3.8vw, 2.8rem);
+  letter-spacing: 0;
   line-height: 1.08;
 }
 
@@ -245,20 +275,29 @@ a:hover {
 
 .hero {
   display: grid;
-  min-height: 17rem;
+  grid-template-columns: minmax(0, 1fr) auto;
+  min-height: 13rem;
   align-content: center;
-  gap: 1.25rem;
-  margin-bottom: 2.5rem;
-  padding: clamp(1.5rem, 5vw, 3.75rem);
+  gap: 2rem;
+  margin-bottom: 2rem;
+  padding: clamp(1.35rem, 3vw, 2.25rem);
   border: 1px solid var(--border);
-  border-inline-start: 0.35rem solid var(--accent);
-  border-radius: 1rem;
-  background: linear-gradient(110deg, var(--surface) 0%, var(--surface) 72%, var(--surface-muted) 100%);
-  box-shadow: var(--shadow);
+  border-top: 0.25rem solid var(--accent);
+  border-radius: 0.55rem;
+  background: var(--surface);
 }
 
 .hero-copy {
-  max-width: 46rem;
+  max-width: 48rem;
+}
+
+.hero h1 {
+  max-width: 22ch;
+  font-size: clamp(1.9rem, 3.2vw, 2.65rem);
+}
+
+.hero p {
+  font-size: 1rem;
 }
 
 .hero-actions,
@@ -269,8 +308,12 @@ a:hover {
   gap: 0.75rem;
 }
 
+.hero-actions {
+  align-content: center;
+}
+
 .content-section {
-  margin: 2.25rem 0;
+  margin: 2rem 0;
 }
 
 .section-heading {
@@ -283,8 +326,9 @@ a:hover {
 
 .section-heading h2 {
   margin: 0;
-  font-size: clamp(1.35rem, 3vw, 1.8rem);
-  letter-spacing: -0.02em;
+  font-family: "Bahnschrift", "Segoe UI", sans-serif;
+  font-size: 1.4rem;
+  letter-spacing: 0;
 }
 
 .section-heading p {
@@ -294,7 +338,7 @@ a:hover {
 
 .card-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 21rem), 1fr));
   gap: 1rem;
 }
 
@@ -304,21 +348,28 @@ a:hover {
 .wizard-card,
 .empty-state {
   border: 1px solid var(--border);
-  border-radius: 0.8rem;
+  border-radius: 0.55rem;
   background: var(--surface);
 }
 
 .championship-card {
   display: flex;
-  min-height: 13rem;
+  min-height: 11rem;
   flex-direction: column;
   align-items: flex-start;
-  padding: 1.25rem;
+  padding: 1.1rem 1.2rem;
+  box-shadow: 0 1px 2px rgb(20 45 26 / 0.04);
+}
+
+.championship-card:hover {
+  border-color: var(--accent);
+  box-shadow: var(--shadow);
 }
 
 .championship-card h3 {
-  margin: 0 0 0.65rem;
+  margin: 0.7rem 0 0.45rem;
   font-size: 1.2rem;
+  line-height: 1.3;
 }
 
 .championship-card .card-meta {
@@ -339,11 +390,12 @@ a:hover {
   display: inline-flex;
   align-items: center;
   gap: 0.4rem;
-  padding: 0.25rem 0.65rem;
-  border: 1px solid var(--border);
-  border-radius: 999px;
-  background: var(--surface-muted);
-  color: var(--text);
+  min-height: 1.7rem;
+  padding: 0.25rem 0.6rem;
+  border: 1px solid transparent;
+  border-radius: 0.25rem;
+  background: var(--accent-soft);
+  color: var(--accent);
   font-size: 0.82rem;
   font-weight: 650;
 }
@@ -352,6 +404,49 @@ a:hover {
 .panel,
 .rules-card {
   padding: 1.25rem;
+}
+
+.auth-panel {
+  max-width: 34rem;
+  margin-inline: auto;
+}
+
+.auth-panel h1 {
+  margin: 0 0 0.6rem;
+  font-family: "Bahnschrift", "Segoe UI", sans-serif;
+  font-size: 1.7rem;
+  line-height: 1.2;
+}
+
+.auth-form {
+  display: grid;
+  justify-items: start;
+  margin-top: 1.25rem;
+}
+
+.auth-form .field {
+  width: 100%;
+}
+
+.auth-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1rem;
+  margin-top: 0.75rem;
+}
+
+.auth-link {
+  min-height: 2.75rem;
+  padding: 0.35rem 0;
+  border: 0;
+  background: transparent;
+  color: var(--accent);
+  cursor: pointer;
+  font: inherit;
+  font-weight: 650;
+  text-align: left;
+  text-decoration: underline;
+  text-underline-offset: 0.18em;
 }
 
 .empty-state h3,
@@ -542,7 +637,7 @@ a:hover {
   min-height: 5rem;
   padding: 0.85rem;
   border: 1px solid var(--border);
-  border-radius: 0.55rem;
+  border-radius: 0.4rem;
   background: var(--surface);
   cursor: pointer;
 }
@@ -585,8 +680,15 @@ a:hover {
   align-items: center;
   padding: 0.7rem;
   border: 1px solid var(--border);
-  border-radius: 0.45rem;
+  border-radius: 0.4rem;
   background: var(--surface);
+  cursor: pointer;
+}
+
+.team-option:hover,
+.format-option:hover {
+  border-color: var(--accent);
+  background: var(--surface-muted);
 }
 
 .team-option-content {
@@ -676,6 +778,46 @@ a:hover {
   font-size: 0.88rem;
 }
 
+.rounds-carousel {
+  display: grid;
+  grid-auto-columns: min(100%, 38rem);
+  grid-auto-flow: column;
+  gap: 1.25rem;
+  overflow-x: auto;
+  overscroll-behavior-inline: contain;
+  padding-bottom: 0.75rem;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: thin;
+}
+
+.round-slide {
+  min-width: 0;
+  padding-inline-end: 1rem;
+  border-inline-end: 1px solid var(--border);
+  scroll-snap-align: start;
+  scroll-snap-stop: always;
+}
+
+.round-slide h3 {
+  margin: 0 0 0.5rem;
+  font-size: 1.1rem;
+}
+
+.round-slide .fixture-list {
+  gap: 0;
+  margin-top: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.round-slide .fixture-list li {
+  padding: 0.7rem 0.15rem;
+  border: 0;
+  border-top: 1px solid var(--border);
+  border-radius: 0;
+  background: transparent;
+}
+
 .table-scroll {
   overflow-x: auto;
   margin: 0.75rem 0 0;
@@ -692,6 +834,29 @@ a:hover {
   padding: 0.55rem 0.65rem;
   border-bottom: 1px solid var(--border);
   white-space: nowrap;
+}
+
+.standing-team {
+  display: inline-flex;
+  min-width: max-content;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.standing-shield {
+  width: 1.75rem;
+  height: 1.75rem;
+  flex: 0 0 1.75rem;
+  object-fit: contain;
+}
+
+.table-scroll tbody tr:nth-child(even) {
+  background: var(--surface-muted);
+}
+
+.table-scroll tbody th {
+  color: var(--accent);
+  font-weight: 750;
 }
 
 .table-scroll th {
@@ -713,7 +878,7 @@ a:hover {
   min-height: 2.7rem;
   padding: 0.65rem 0.9rem;
   border: 1px solid var(--border);
-  border-radius: 0.45rem;
+  border-radius: 0.35rem;
   background: var(--surface);
   color: var(--text);
   font-weight: 650;
@@ -726,11 +891,81 @@ a:hover {
   color: var(--accent-text);
 }
 
+.championship-tabs a:hover:not([aria-current="page"]) {
+  border-color: var(--accent);
+  background: var(--surface-muted);
+}
+
 .admin-actions {
   display: flex;
   flex-wrap: wrap;
   gap: 0.65rem;
   margin: 0 0 1.25rem;
+}
+
+.admin-menu {
+  position: relative;
+}
+
+.admin-menu > summary {
+  display: grid;
+  width: 2.75rem;
+  height: 2.75rem;
+  place-items: center;
+  border: 1px solid var(--border);
+  border-radius: 0.4rem;
+  background: var(--surface);
+  color: var(--text);
+  cursor: pointer;
+  list-style: none;
+}
+
+.admin-menu > summary::-webkit-details-marker {
+  display: none;
+}
+
+.admin-menu > summary:hover,
+.admin-menu[open] > summary {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.gear-icon {
+  width: 1.2rem;
+  height: 1.2rem;
+  object-fit: contain;
+}
+
+.admin-menu-panel {
+  position: absolute;
+  z-index: 5;
+  top: calc(100% + 0.4rem);
+  inset-inline-end: 0;
+  display: grid;
+  min-width: min(16rem, calc(100vw - 2rem));
+  gap: 0.45rem;
+  padding: 0.55rem;
+  border: 1px solid var(--border);
+  border-radius: 0.45rem;
+  background: var(--surface);
+  box-shadow: var(--shadow);
+}
+
+.admin-menu-panel .button {
+  width: 100%;
+  justify-content: flex-start;
+  text-align: left;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  clip-path: inset(50%);
 }
 
 .print-summary {
@@ -877,6 +1112,19 @@ a:hover {
 }
 
 @media (max-width: 760px) {
+  .page-shell::before {
+    width: 100%;
+    height: 2rem;
+    background-size: 6rem auto;
+    background-position:
+      0 center,
+      6.75rem center,
+      13.5rem center,
+      20.25rem center,
+      27rem center,
+      33.75rem center;
+  }
+
   .site-header {
     min-height: 4.25rem;
     flex-wrap: wrap;
@@ -897,24 +1145,30 @@ a:hover {
     gap: 0.35rem;
   }
 
-  .theme-label {
-    display: none;
-  }
-
   .button-small {
     min-height: 2.75rem;
   }
 
   .page-shell {
     min-height: 60vh;
-    padding-top: 1.5rem;
+    padding-top: 2.75rem;
     padding-bottom: 6rem;
   }
 
   .hero {
-    min-height: 14rem;
+    grid-template-columns: 1fr;
+    min-height: 0;
+    gap: 1.15rem;
     margin-bottom: 2rem;
-    padding: 1.35rem;
+    padding: 1.25rem;
+  }
+
+  .hero-actions {
+    gap: 0.6rem;
+  }
+
+  .hero-actions .button {
+    flex: 1 1 auto;
   }
 
   .section-heading {
@@ -937,11 +1191,12 @@ a:hover {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
     gap: 0.25rem;
-    padding: 0.4rem max(0.5rem, env(safe-area-inset-left))
+    padding: 0.35rem max(0.5rem, env(safe-area-inset-left))
       calc(0.4rem + env(safe-area-inset-bottom))
       max(0.5rem, env(safe-area-inset-right));
     border-top: 1px solid var(--border);
     background: var(--surface);
+    box-shadow: 0 -0.3rem 1rem rgb(20 45 26 / 0.06);
   }
 
   .mobile-nav a {
@@ -950,7 +1205,7 @@ a:hover {
     align-content: center;
     justify-items: center;
     gap: 0.1rem;
-    border-radius: 0.4rem;
+    border-radius: 0.35rem;
     color: var(--text);
     font-size: 0.8rem;
     font-weight: 650;
@@ -987,6 +1242,15 @@ a:hover {
   .hero-actions .button,
   .button-row > .button {
     flex: 1 1 100%;
+  }
+
+  .card-grid {
+    grid-template-columns: 1fr;
+    gap: 0.75rem;
+  }
+
+  .championship-card {
+    min-height: 0;
   }
 
   .custom-team-entry {
