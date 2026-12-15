@@ -213,9 +213,6 @@
           <a class="button" href="#/create">Preparar campeonato</a>
           <a class="button button-quiet" href="#/rules">Consultar regras</a>
         </div>
-        <div class="hero-pitch" aria-hidden="true">
-          <span class="hero-pitch-circle"></span>
-        </div>
       </section>
       ${listContent}`;
   }

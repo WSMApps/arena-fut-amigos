@@ -41,6 +41,7 @@ Não há etapa de build, transpilação ou servidor de aplicação.
 - Nunca coloque chave privada, service role key ou credencial secreta no frontend.
 - A configuração de ambiente deve separar explicitamente desenvolvimento e produção.
 - Dados temporários são permitidos apenas em desenvolvimento ou teste.
+- As referências a CSS e JavaScript no `index.html` usam `?v=5` para invalidar caches da publicação anterior; incremente o valor ao publicar alterações nesses arquivos.
 
 ### Testes das regras
 

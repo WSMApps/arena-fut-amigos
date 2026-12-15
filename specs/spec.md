@@ -349,7 +349,7 @@ Testar vitória, empate, derrota, placares altos, data ausente, pênaltis, corre
 ### Arquitetura
 
 - Interface responsiva mobile-first.
-- A página inicial pode usar um desenho abstrato de campo com os tokens de cor existentes; não substitui nem antecipa a identidade visual oficial.
+- O tema claro usa fundo neutro e verde nos controles; o tema escuro usa superfícies verde-escuras com botões em tom dourado contrastante. As cores não definem nem antecipam a identidade visual oficial.
 - Dados públicos não exigem sessão.
 - Evitar dependência de código servidor no GitHub Pages.
 
@@ -361,7 +361,7 @@ Testar vitória, empate, derrota, placares altos, data ausente, pênaltis, corre
 - Resumo destaca líder com classificação existente.
 - Resumo destaca campeão após decisão.
 - Em celular, visualizações continuam acessíveis sem perder conteúdo essencial.
-- O desenho decorativo da página inicial não compete com o título nem com as ações principais.
+- O título e as ações principais da página inicial permanecem claros em telas pequenas e grandes.
 
 ### Testes
 

@@ -7,47 +7,47 @@
   color: #17212b;
   --page: #f5f6f7;
   --surface: #ffffff;
-  --surface-muted: #eef1f3;
+  --surface-muted: #e8f1e9;
   --text: #17212b;
   --text-muted: #53616d;
-  --border: #d7dde1;
-  --accent: #244e68;
-  --accent-hover: #193d54;
+  --border: #d0ddd2;
+  --accent: #28643a;
+  --accent-hover: #1d4d2d;
   --accent-text: #ffffff;
-  --focus: #a24400;
-  --notice-bg: #f3f5f6;
-  --notice-border: #73818a;
+  --focus: #ffd166;
+  --notice-bg: #f2f6f2;
+  --notice-border: #607367;
   --warning-bg: #fff7e6;
   --warning-border: #946200;
   --error-bg: #fff0ef;
   --error-border: #a52a20;
   --success-bg: #edf7f0;
   --success-border: #287244;
-  --shadow: 0 0.6rem 1.8rem rgb(24 42 54 / 0.08);
+  --shadow: 0 0.6rem 1.8rem rgb(10 35 18 / 0.2);
 }
 
 :root[data-theme="dark"] {
   color-scheme: dark;
-  background: #151a1e;
+  background: #14281b;
   color: #edf2f5;
-  --page: #151a1e;
-  --surface: #1d252a;
-  --surface-muted: #252f35;
+  --page: #14281b;
+  --surface: #1d2b21;
+  --surface-muted: #293a2d;
   --text: #edf2f5;
-  --text-muted: #bdc8ce;
-  --border: #46535a;
-  --accent: #b7d2e3;
-  --accent-hover: #d1e1ea;
-  --accent-text: #16222a;
-  --focus: #ffd28b;
-  --notice-bg: #222b30;
-  --notice-border: #93a2aa;
-  --warning-bg: #3a301b;
-  --warning-border: #e8c66c;
-  --error-bg: #3b2423;
+  --text-muted: #c1cec4;
+  --border: #46594a;
+  --accent: #e6b84a;
+  --accent-hover: #f2cb70;
+  --accent-text: #1c281d;
+  --focus: #f7d985;
+  --notice-bg: #24352a;
+  --notice-border: #9baa9c;
+  --warning-bg: #40371e;
+  --warning-border: #f0cf75;
+  --error-bg: #3d2825;
   --error-border: #f08c83;
-  --success-bg: #203328;
-  --success-border: #83c89a;
+  --success-bg: #203a29;
+  --success-border: #8bc99a;
   --shadow: 0 0.6rem 1.8rem rgb(0 0 0 / 0.24);
 }
 
@@ -244,11 +244,7 @@ a:hover {
 }
 
 .hero {
-  position: relative;
-  isolation: isolate;
-  overflow: hidden;
   display: grid;
-  grid-template-columns: minmax(0, 1fr);
   min-height: 17rem;
   align-content: center;
   gap: 1.25rem;
@@ -257,45 +253,12 @@ a:hover {
   border: 1px solid var(--border);
   border-inline-start: 0.35rem solid var(--accent);
   border-radius: 1rem;
-  background: linear-gradient(110deg, var(--surface) 0%, var(--surface) 58%, var(--surface-muted) 100%);
+  background: linear-gradient(110deg, var(--surface) 0%, var(--surface) 72%, var(--surface-muted) 100%);
   box-shadow: var(--shadow);
-}
-
-.hero-copy,
-.hero-actions {
-  position: relative;
-  z-index: 1;
 }
 
 .hero-copy {
   max-width: 46rem;
-}
-
-.hero-pitch {
-  position: absolute;
-  z-index: 0;
-  top: 50%;
-  right: clamp(1.5rem, 7vw, 5rem);
-  width: clamp(10rem, 23vw, 17rem);
-  aspect-ratio: 4 / 3;
-  transform: translateY(-50%);
-  border: 2px solid var(--accent);
-  border-radius: 0.4rem;
-  background:
-    linear-gradient(var(--accent), var(--accent)) center / 2px 100% no-repeat;
-  opacity: 0.15;
-  pointer-events: none;
-}
-
-.hero-pitch-circle {
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  width: 36%;
-  aspect-ratio: 1;
-  transform: translate(-50%, -50%);
-  border: 2px solid var(--accent);
-  border-radius: 50%;
 }
 
 .hero-actions,
@@ -952,15 +915,6 @@ a:hover {
     min-height: 14rem;
     margin-bottom: 2rem;
     padding: 1.35rem;
-  }
-
-  .hero-pitch {
-    top: auto;
-    right: -1.5rem;
-    bottom: -3rem;
-    width: 10rem;
-    transform: rotate(-12deg);
-    opacity: 0.1;
   }
 
   .section-heading {
